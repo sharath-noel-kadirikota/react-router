@@ -88,7 +88,10 @@ function testDiscoveryRace(unstable_customRouteDiscovery: boolean) {
     router.revalidate();
     await tick();
 
-    expect(splatLoaderCalls.length).toBe(0);
+    // Only the opt-in custom discovery mode defers revalidation to discovery.
+    // Default discovery re-matches the interrupted fetcher against the current
+    // route tree, which is the documented fallback to the splat route.
+    expect(splatLoaderCalls.length).toBe(unstable_customRouteDiscovery ? 0 : 1);
 
     // 3. Revalidation leaves discovery running, so the original load fires
     //    the correct request once discovery completes.

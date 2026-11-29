@@ -2503,6 +2503,14 @@ export function createRouter(init: RouterInit): Router {
     // If the children() function threw then, we want to proceed with the
     // partial matches it discovered.
     if (isFogOfWar) {
+      if (future.unstable_customRouteDiscovery) {
+        // Claim this navigation's load id before awaiting discovery. A fetcher
+        // action revalidation that settles while we are still discovering is
+        // then older than the navigation and can no longer take it over and
+        // commit it with the pre-discovery (partial) matches.
+        pendingNavigationLoadId = ++incrementingLoadId;
+      }
+
       if (shouldUpdateNavigationState) {
         let actionData = getUpdatedActionData(pendingActionResult);
         updateState(
